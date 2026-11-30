@@ -16,11 +16,11 @@ on:
       build_linux:
         description: "Build Linux x64"
         type: boolean
-        default: true
+        default: false
       build_wayland:
         description: "Build Linux x64 with native Wayland"
         type: boolean
-        default: true
+        default: false
       build_android:
         description: "Build Android"
         type: boolean
@@ -28,7 +28,7 @@ on:
       build_windows:
         description: "Build Windows x64"
         type: boolean
-        default: true
+        default: false
 #       build_macos_arm64:
 #         description: "Build macOS ARM64"
 #         type: boolean
@@ -36,7 +36,7 @@ on:
       build_macos_intel:
         description: "Build macOS Intel"
         type: boolean
-        default: true
+        default: false
 #       build_ios:
 #         description: "Build iOS"
 #         type: boolean
@@ -51,7 +51,7 @@ on:
       publish_all:
         description: "Publish dev prerelease (all active targets required)"
         type: boolean
-        default: true
+        default: false
       dev_build:
         description: "Show GitHub commit build info in-game"
         type: boolean
@@ -535,7 +535,7 @@ jobs:
           fi
 
       - name: Save Gradle downloads
-        if: ${{ !cancelled() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && steps.gradle_cache_ready.outputs.ready == 'true' && steps.android_build.outcome == 'success' && steps.gradle_cache.outputs.cache-hit != 'true' && steps.gradle_cache.outputs.cache-primary-key != '' }}
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref_type == 'branch' && steps.gradle_cache_ready.outputs.ready == 'true' && steps.android_build.outcome == 'success' && steps.gradle_cache.outputs.cache-hit != 'true' && steps.gradle_cache.outputs.cache-primary-key != '' }}
         uses: actions/cache/save@v6
         continue-on-error: true
         with:
@@ -545,7 +545,7 @@ jobs:
           key: ${{ steps.gradle_cache.outputs.cache-primary-key }}
 
       - name: Preserve partial Gradle downloads
-        if: ${{ !cancelled() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && steps.gradle_cache_ready.outputs.ready == 'true' && steps.android_build.outcome == 'failure' && steps.android_build.outputs.transient == 'true' && steps.gradle_cache.outputs.cache-primary-key != '' }}
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref_type == 'branch' && steps.gradle_cache_ready.outputs.ready == 'true' && steps.android_build.outcome == 'failure' && steps.android_build.outputs.transient == 'true' && steps.gradle_cache.outputs.cache-primary-key != '' }}
         uses: actions/cache/save@v6
         continue-on-error: true
         with:
