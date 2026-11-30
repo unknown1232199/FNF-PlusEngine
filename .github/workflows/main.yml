@@ -603,13 +603,13 @@ jobs:
               exit 1
             fi
           done
-          cp "${apks[0]}" "dist/FNF-PlusEngine-android.apk"
+          cp "${apks[0]}" "dist/FNF-Plus-Test-Engine.apk"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: android-artifact
-          path: dist/FNF-PlusEngine-android.apk
+          name: FNF-Plus-Test-Engine-android
+          path: dist/FNF-Plus-Test-Engine.apk
           if-no-files-found: error
           compression-level: 0
 
