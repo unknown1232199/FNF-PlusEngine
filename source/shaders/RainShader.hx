@@ -473,8 +473,25 @@ class RainShader extends FlxShader
 	}*/
 	public function updateViewInfo(screenWidth:Float, screenHeight:Float, camera:FlxCamera):Void
 	{
-		uScreenResolution.value = [screenWidth, screenHeight];
-		uCameraBounds.value = [camera.viewLeft, camera.viewTop, camera.viewRight, camera.viewBottom];
+		var screen = uScreenResolution.value;
+		if (screen == null || screen.length < 2)
+			uScreenResolution.value = [screenWidth, screenHeight];
+		else
+		{
+			screen[0] = screenWidth;
+			screen[1] = screenHeight;
+		}
+
+		var bounds = uCameraBounds.value;
+		if (bounds == null || bounds.length < 4)
+			uCameraBounds.value = [camera.viewLeft, camera.viewTop, camera.viewRight, camera.viewBottom];
+		else
+		{
+			bounds[0] = camera.viewLeft;
+			bounds[1] = camera.viewTop;
+			bounds[2] = camera.viewRight;
+			bounds[3] = camera.viewBottom;
+		}
 	}
 
 	/*override function __createGLProgram(vertexSource:String, fragmentSource:String):GLProgram

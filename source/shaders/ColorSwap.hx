@@ -120,6 +120,13 @@ class ColorSwapShader extends FlxShader
 		{
 			vec4 color = flixel_texture2D(bitmap, openfl_TextureCoordv);
 
+			// Skip the RGB/HSV round-trip when no color adjustment is active.
+			if (uTime.x == 0.0 && uTime.y == 0.0 && uTime.z == 0.0 && !awesomeOutline)
+			{
+				gl_FragColor = color;
+				return;
+			}
+
 			vec4 swagColor = vec4(rgb2hsv(vec3(color[0], color[1], color[2])), color[3]);
 
 			// [0] is the hue???
