@@ -103,7 +103,6 @@ import mobile.backend.PsychJNI;
 	public var antialiasing:Bool = true;
 	public var lowQuality:Bool = false;
 	public var shaders:Bool = true;
-	public var shaderPercentage:Float = 100;
 	public var shaderQuality:String = 'High';
 	public var cacheOnGPU:Bool = true; // Hardware acceleration / GPU texture caching
 	public var camZooms:Bool = true;
@@ -444,7 +443,7 @@ class ClientPrefs
 		for (key in Reflect.fields(data))
 			if (key != 'gameplaySettings' && Reflect.hasField(FlxG.save.data, key))
 				Reflect.setField(data, key, Reflect.field(FlxG.save.data, key));
-		ShaderOptimization.applySettings(data.shaderPercentage, data.shaderQuality);
+		ShaderOptimization.applySettings(data.shaderQuality);
 		if (!Reflect.hasField(FlxG.save.data, 'discordRPCMode'))
 			data.discordRPCMode = data.discordRPC ? 'Normal' : 'Disabled';
 		if (!['Normal', 'Game Only', 'Disabled'].contains(data.discordRPCMode))
