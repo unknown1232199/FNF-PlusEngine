@@ -2414,9 +2414,6 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 	function loadChart(song:SwagSong)
 	{
-		#if android
-		chartSaveUri = null;
-		#end
 		PlayState.SONG = ChartEditorTiming.ensureSongBasics(song);
 		StageData.loadDirectory(PlayState.SONG);
 		syncChartTiming();
