@@ -39,6 +39,19 @@ class ShaderOptimization
 		return quality;
 	}
 
+	public static function applySettings(percentageValue:Float, qualityName:String):Void
+	{
+		percentage = percentageValue;
+		quality = switch (qualityName != null ? qualityName.toLowerCase() : 'high')
+		{
+			case 'minimum': ShaderQuality.MINIMUM;
+			case 'low': ShaderQuality.LOW;
+			case 'medium': ShaderQuality.MEDIUM;
+			case 'ultra': ShaderQuality.ULTRA;
+			default: ShaderQuality.HIGH;
+		};
+	}
+
 	public static function setShaderQuality(shaderName:String, value:ShaderQuality):Void
 	{
 		if (shaderName == null || shaderName.length == 0)
