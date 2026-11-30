@@ -1,6 +1,7 @@
 package options;
 
 import objects.Character;
+import shaders.ShaderOptimization;
 
 class GraphicsSettingsSubState extends BaseOptionsMenu
 {
@@ -41,6 +42,22 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option('Shaders', // Name
 			"If unchecked, disables shaders.\nIt's used for some visual effects, and also CPU intensive for weaker " + Main.platform + ".", // Description
 			'shaders', BOOL);
+		addOption(option);
+
+		var option:Option = new Option('Shader Percentage',
+			'Adjusts the visual strength of supported shaders without turning them off.', 'shaderPercentage', FLOAT);
+		option.minValue = 0;
+		option.maxValue = 100;
+		option.changeValue = 5;
+		option.decimals = 0;
+		option.displayFormat = '%v%';
+		option.onChange = applyShaderSettings;
+		addOption(option);
+
+		var option:Option = new Option('Shader Quality',
+			'Chooses the execution profile used by shaders that support quality scaling.', 'shaderQuality', STRING,
+			['Minimum', 'Low', 'Medium', 'High', 'Ultra']);
+		option.onChange = applyShaderSettings;
 		addOption(option);
 
 		var option:Option = new Option('Color Accessibility', "Select several options according to your color blindness disorder.", 'colorblindMode', STRING, [
@@ -160,6 +177,11 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 	function onChangeFramerate()
 	{
 		ClientPrefs.applyFramePacing();
+	}
+
+	function applyShaderSettings():Void
+	{
+		ShaderOptimization.applySettings(ClientPrefs.data.shaderPercentage, ClientPrefs.data.shaderQuality);
 	}
 
 	override function changeSelection(change:Int = 0)
