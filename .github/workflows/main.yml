@@ -355,10 +355,26 @@ jobs:
             echo "$SDK_ROOT/platform-tools"
           } >> "$GITHUB_PATH"
 
+      - name: Restore Haxe libraries
+        id: haxelib_cache
+        uses: actions/cache/restore@v6
+        continue-on-error: true
+        with:
+          path: ~/haxelib
+          key: ${{ runner.os }}-plus-haxelib-v1-haxe-${{ env.HAXE_VERSION }}-${{ hashFiles('setup/unish-lib.sh', 'setup/unish-openal.sh') }}
+
       - name: Install libraries
         run: |
           chmod +x ./setup/unish-lib.sh
           ./setup/unish-lib.sh
+
+      - name: Save Haxe libraries
+        if: ${{ !cancelled() && steps.haxelib_cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v6
+        continue-on-error: true
+        with:
+          path: ~/haxelib
+          key: ${{ runner.os }}-plus-haxelib-v1-haxe-${{ env.HAXE_VERSION }}-${{ hashFiles('setup/unish-lib.sh', 'setup/unish-openal.sh') }}
 
       - name: Configure Gradle dependency and plugin repositories
         id: gradle_templates
@@ -421,13 +437,13 @@ jobs:
         continue-on-error: true
         with:
           path: |
-            ~/.gradle/caches/modules-2
+            ~/.gradle/caches
             ~/.gradle/wrapper/dists
-          key: ${{ runner.os }}-plus-gradle-v2-${{ steps.gradle_templates.outputs.revision }}-${{ hashFiles('Project.xml', 'setup/unish-lib.sh') }}
+          key: ${{ runner.os }}-plus-gradle-v3-${{ steps.gradle_templates.outputs.revision }}-${{ hashFiles('Project.xml', 'setup/unish-lib.sh') }}
           restore-keys: |
-            ${{ runner.os }}-plus-gradle-v2-${{ steps.gradle_templates.outputs.revision }}-${{ hashFiles('Project.xml', 'setup/unish-lib.sh') }}-partial-
-            ${{ runner.os }}-plus-gradle-v2-${{ steps.gradle_templates.outputs.revision }}-
-            ${{ runner.os }}-plus-gradle-v2-
+            ${{ runner.os }}-plus-gradle-v3-${{ steps.gradle_templates.outputs.revision }}-${{ hashFiles('Project.xml', 'setup/unish-lib.sh') }}-partial-
+            ${{ runner.os }}-plus-gradle-v3-${{ steps.gradle_templates.outputs.revision }}-
+            ${{ runner.os }}-plus-gradle-v3-
 
       - name: Configure Lime
         run: |
@@ -540,7 +556,7 @@ jobs:
         continue-on-error: true
         with:
           path: |
-            ~/.gradle/caches/modules-2
+            ~/.gradle/caches
             ~/.gradle/wrapper/dists
           key: ${{ steps.gradle_cache.outputs.cache-primary-key }}
 
@@ -550,7 +566,7 @@ jobs:
         continue-on-error: true
         with:
           path: |
-            ~/.gradle/caches/modules-2
+            ~/.gradle/caches
             ~/.gradle/wrapper/dists
           key: ${{ steps.gradle_cache.outputs.cache-primary-key }}-partial-${{ github.run_id }}-${{ github.run_attempt }}
 
