@@ -178,9 +178,7 @@ class SongLoadPlan
 					if (!Math.isFinite(sustain) || sustain < 0) sustain = 0;
 					var type:String = Std.isOfType(raw[3], String) ? raw[3] : Note.defaultNoteTypes[raw[3]];
 					if (type == null) type = '';
-					var step:Float = 60 / (song.bpm > 0 ? song.bpm : 100) * 1000 / 4;
-					for (timingIndex in 0...timing.length)
-						if (timing[timingIndex].start <= time) step = timing[timingIndex].step; else break;
+					var step:Float = stepAtTime(timing, time, 60 / (song.bpm > 0 ? song.bpm : 100) * 1000 / 4);
 					if (denseChart && sustain <= 0)
 					{
 						var bucket:Int = Math.floor(time / tapBucketMs);
@@ -216,6 +214,25 @@ class SongLoadPlan
 		notes.sort(function(a:PreparedChartNote, b:PreparedChartNote):Int
 			return a.strumTime < b.strumTime ? -1 : (a.strumTime > b.strumTime ? 1 : 0));
 		compileMs = (Timer.stamp() - started) * 1000;
+	}
+
+	static function stepAtTime(timing:Array<{start:Float, step:Float}>, time:Float, fallback:Float):Float
+	{
+		var low:Int = 0;
+		var high:Int = timing.length - 1;
+		var result:Float = fallback;
+		while (low <= high)
+		{
+			var middle:Int = low + Std.int((high - low) / 2);
+			if (timing[middle].start <= time)
+			{
+				result = timing[middle].step;
+				low = middle + 1;
+			}
+			else
+				high = middle - 1;
+		}
+		return result;
 	}
 
 	public static function prepare(song:SwagSong):SongLoadPlan
