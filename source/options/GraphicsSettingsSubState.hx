@@ -44,16 +44,6 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 			'shaders', BOOL);
 		addOption(option);
 
-		var option:Option = new Option('Shader Percentage',
-			'Adjusts the visual strength of supported shaders without turning them off.', 'shaderPercentage', FLOAT);
-		option.minValue = 0;
-		option.maxValue = 100;
-		option.changeValue = 5;
-		option.decimals = 0;
-		option.displayFormat = '%v%';
-		option.onChange = applyShaderSettings;
-		addOption(option);
-
 		var option:Option = new Option('Shader Quality',
 			'Chooses the execution profile used by shaders that support quality scaling.', 'shaderQuality', STRING,
 			['Minimum', 'Low', 'Medium', 'High', 'Ultra']);
@@ -181,7 +171,7 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 
 	function applyShaderSettings():Void
 	{
-		ShaderOptimization.applySettings(ClientPrefs.data.shaderPercentage, ClientPrefs.data.shaderQuality);
+		ShaderOptimization.applySettings(ClientPrefs.data.shaderQuality);
 	}
 
 	override function changeSelection(change:Int = 0)
