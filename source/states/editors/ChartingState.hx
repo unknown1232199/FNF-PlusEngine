@@ -6292,19 +6292,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			var chartName:String = Paths.formatToSongPath(PlayState.SONG.song) + '.json';
 			if (Song.chartPath != null)
 				chartName = Song.chartPath.substr(Song.chartPath.lastIndexOf('/') + 1).trim();
-			#if android
-			try
-			{
-				chartSavePending = lime.system.JNI.createStaticMethod('com/leninasto/plusengine/ChartSaveActivity', 'begin',
-					'(Ljava/lang/String;Ljava/lang/String;)Z')(chartName, chartData);
-				if (!chartSavePending)
-					showOutput(chartPhrase('messages.error_on_saving_chart', 'Error on saving chart!'), true);
-			}
-			catch (e:Dynamic)
-			{
-				showOutput(chartPhrase('messages.error_on_saving_chart', 'Error on saving chart!') + ' ' + Std.string(e), true);
-			}
-			#elseif mobile
+			#if mobile
 			var saveDirectory = getChartOutputDirectory();
 			var savePath = haxe.io.Path.join([saveDirectory, chartName]);
 			try
@@ -6315,7 +6303,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				while (FileSystem.exists(savePath))
 				{
 					var name = haxe.io.Path.withoutExtension(chartName);
-					savePath = haxe.io.Path.join([StorageUtil.getSavesDirectory(), '$name-$suffix.json']);
+					savePath = haxe.io.Path.join([saveDirectory, '$name-$suffix.json']);
 					suffix++;
 				}
 				File.saveContent(savePath, chartData);
