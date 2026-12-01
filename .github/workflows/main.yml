@@ -338,12 +338,18 @@ jobs:
           fi
 
           SDKMANAGER_DIR="$(dirname "$SDKMANAGER")"
-          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
-          "$SDKMANAGER" --sdk_root="$SDK_ROOT" \
-            "platform-tools" \
-            "platforms;android-36" \
-            "build-tools;36.0.0" \
-            "ndk;27.3.13750724"
+          packages=()
+          [[ -x "$SDK_ROOT/platform-tools/adb" ]] || packages+=("platform-tools")
+          [[ -d "$SDK_ROOT/platforms/android-36" ]] || packages+=("platforms;android-36")
+          [[ -d "$SDK_ROOT/build-tools/36.0.0" ]] || packages+=("build-tools;36.0.0")
+          [[ -f "$SDK_ROOT/ndk/27.3.13750724/source.properties" ]] || packages+=("ndk;27.3.13750724")
+
+          if (( ${#packages[@]} > 0 )); then
+            yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
+            "$SDKMANAGER" --sdk_root="$SDK_ROOT" "${packages[@]}"
+          else
+            echo "Android SDK components already present; skipping sdkmanager downloads."
+          fi
           {
             echo "ANDROID_HOME=$SDK_ROOT"
             echo "ANDROID_SDK_ROOT=$SDK_ROOT"
@@ -364,9 +370,14 @@ jobs:
           key: ${{ runner.os }}-plus-haxelib-v1-haxe-${{ env.HAXE_VERSION }}-${{ hashFiles('setup/unish-lib.sh', 'setup/unish-openal.sh') }}
 
       - name: Install libraries
+        if: ${{ steps.haxelib_cache.outputs.cache-hit != 'true' }}
         run: |
           chmod +x ./setup/unish-lib.sh
           ./setup/unish-lib.sh
+
+      - name: Configure cached Haxe libraries
+        if: ${{ steps.haxelib_cache.outputs.cache-hit == 'true' }}
+        run: haxelib setup "$HOME/haxelib"
 
       - name: Save Haxe libraries
         if: ${{ !cancelled() && steps.haxelib_cache.outputs.cache-hit != 'true' }}
