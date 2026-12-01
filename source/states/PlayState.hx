@@ -2831,7 +2831,8 @@ class PlayState extends MusicBeatState
 		if(!inCutscene && !paused && !freezeCamera) {
 			FlxG.camera.followLerp = 0.04 * cameraSpeed * playbackRate;
 			var pc:Character = playerChar();
-			var idleAnim:Bool = (pc.getAnimationName().startsWith('idle') || pc.getAnimationName().startsWith('danceLeft') || pc.getAnimationName().startsWith('danceRight'));
+			var anim:String = pc != null ? pc.getAnimationName() : null;
+			var idleAnim:Bool = anim != null && (anim.startsWith('idle') || anim.startsWith('danceLeft') || anim.startsWith('danceRight'));
 			if(!startingSong && !endingSong && idleAnim) {
 				boyfriendIdleTime += elapsed;
 				if(boyfriendIdleTime >= 0.15) { // Kind of a mercy thing for making the achievement easier to get as it's apparently frustrating to some playerss
@@ -5771,7 +5772,8 @@ class PlayState extends MusicBeatState
 		var pc:Character = playerChar();
 		if (pc == null) return;
 		var anim:String = pc.getAnimationName();
-		if(pc.holdTimer > Conductor.stepCrochet * (0.0011 #if FLX_PITCH / FlxG.sound.music.pitch #end) * pc.singDuration
+		if (anim == null) return;
+		if (pc.holdTimer > Conductor.stepCrochet * (0.0011 #if FLX_PITCH / FlxG.sound.music.pitch #end) * pc.singDuration
 			&& anim.startsWith('sing') && !anim.endsWith('miss'))
 			pc.dance();
 	}
